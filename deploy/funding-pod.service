@@ -1,0 +1,17 @@
+[Unit]
+Description=hyper_bot funding-carry pod (BTC/USDC)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pod
+WorkingDirectory=/opt/hyper_bot/live
+EnvironmentFile=/opt/hyper_bot/live/.env
+ExecStart=/usr/bin/python3 run.py
+Restart=always
+RestartSec=5
+# dashboard fica em localhost; acesse por túnel SSH (ver deploy/README.md)
+
+[Install]
+WantedBy=multi-user.target

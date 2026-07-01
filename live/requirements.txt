@@ -1,0 +1,4 @@
+# Modo PAPER roda só com a stdlib do Python (zero instalações).
+# As dependências abaixo são necessárias APENAS para --mode live (ordens assinadas):
+hyperliquid-python-sdk>=0.9
+eth-account>=0.10

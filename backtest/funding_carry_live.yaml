@@ -1,0 +1,40 @@
+# Funding-Carry / Delta-Neutral — config de PRODUÇÃO (pod BTC/USDC)
+# Derivado de backtest/bt3_live.py. Filosofia: o edge é CARRY estrutural, não skill de
+# timing (provado por teste de permutação) -> manter simples e gerir pela CAUDA.
+strategy: funding_carry_delta_neutral
+asset: BTC
+venue_perp: hyperliquid          # perna short (recebe funding)
+venue_spot: hyperliquid          # perna long em UBTC/USDC (@142), mesma conta cross-margin
+
+legs:
+  hedge_mode: quantity_matched   # Q BTC spot long == Q BTC perp short -> delta_BTC = 0
+  lev_perp: 3.0                  # margem perp = notional/3 (liquidação ~ +33% no perp)
+  rebalance: none                # hedge casado em quantidade não precisa rebalancear delta
+
+# HURDLE de funding (o ponto central p/ live): só harvesta quando o carry paga o custo.
+gate:
+  funding_window_days: 7
+  enter_above_apr: 0.08          # entra só se média móvel de funding > 8%/ano
+  exit_below_apr:  0.05          # SAI (flat) se cair abaixo de 5%/ano  (histerese)
+  hard_exit_on_negative: true    # saída dura imediata se funding médio vira <= 0
+
+costs_model:
+  taker_bps: 4.5
+  slippage_bps: 1.5
+  open_close_cycle_bps: 24       # abrir+fechar as 2 pernas
+  spot_borrow_apr: 0.05          # custo/oportunidade do capital no spot (minimizar!)
+
+risk:
+  capital_base: spot_notional_plus_perp_margin   # ROC = retorno / (1 + 1/lev_perp)
+  liquidation_buffer: keep perp margin p/ sobreviver gap de +33% sem liquidar
+  kill_switch:
+    funding_negative_sustained: exit
+    perp_margin_ratio_below: redeploy/deleverage
+    daily_drawdown_pct: 3
+
+# ---- estado esperado AGORA (regime de funding comprimido ~2,7-3,6%/ano) ----
+deployment_state: ARMED_BUT_FLAT
+note: >
+  Com funding atual ~3,6%/ano (< hurdle de 8%), o gate mantém o pod FLAT/minimo.
+  NÃO alocar size até o funding realizado recuperar acima do hurdle. Paper trading
+  enquanto isso para validar execução e basis intradiário.
